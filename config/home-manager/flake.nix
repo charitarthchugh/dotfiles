@@ -41,6 +41,29 @@
     herdr = {
       url = "github:herdrdev/herdr/v0.9.5";
     };
+    # oh-my-pi (omp) — official upstream flake (can1357/oh-my-pi). Pinned to
+    # a release tag per releases-only preference; bun2nix build from source.
+    # Bump by editing the tag, then:
+    #   nix flake lock --update-input oh-my-pi
+    oh-my-pi = {
+      url = "github:can1357/oh-my-pi/v18.12.2";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # opencode — official upstream flake (anomalyco/opencode, formerly
+    # sst/opencode). Pinned to a release tag per releases-only preference.
+    # Does NOT follow our nixpkgs: its node_modules FOD hash is tied to the
+    # bun version in upstream's own nixpkgs pin. Bump by editing the tag, then:
+    #   nix flake lock --update-input opencode
+    opencode = {
+      url = "github:anomalyco/opencode/v1.19.5";
+    };
+    # skillshare — official upstream flake (runkids/skillshare). Pinned to a
+    # release tag; Go build from source. Bump by editing the tag, then:
+    #   nix flake lock --update-input skillshare
+    skillshare = {
+      url = "github:runkids/skillshare/v0.29.2";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -57,7 +80,7 @@
       # codex-rs/default.nix), invoked exactly the way inputs.codex's flake
       # invokes it. The published flake currently fails to *evaluate*: its
       # hard-coded cargoLock.outputHashes list is missing the
-      # appcontainer_common-0.8.0 git dependency (git+github:microsoft/mxc),
+      # mxc-sdk git dependency (git+github:microsoft/mxc),
       # and importCargoLock throws at eval time — not fixable via overrides
       # (recurring regression pattern: openai/codex#7759, #7863, #11185).
       # This wrapper injects the missing hash by wrapping buildRustPackage;
@@ -82,15 +105,8 @@
           # wrong at codex 7b44ac1). If a rev moves before upstream fixes
           # default.nix, the FOD error prints the new expected hash.
           extraGitHashes = {
-            # https://github.com/microsoft/mxc @ 6cd3d58f05d3447e67109cfb75e042803b843ca4
-            "appcontainer_common-0.8.0" = "sha256-XUkT2R+RYk9WIqgKnmIAagNW4xOTyp4bWHmQL1iznHw=";
-            "learning_mode_core-0.8.0" = "sha256-XUkT2R+RYk9WIqgKnmIAagNW4xOTyp4bWHmQL1iznHw=";
-            "learning_mode_windows-0.8.0" = "sha256-XUkT2R+RYk9WIqgKnmIAagNW4xOTyp4bWHmQL1iznHw=";
-            "mxc_config_contract-0.8.0" = "sha256-XUkT2R+RYk9WIqgKnmIAagNW4xOTyp4bWHmQL1iznHw=";
-            "mxc_telemetry-0.8.0" = "sha256-XUkT2R+RYk9WIqgKnmIAagNW4xOTyp4bWHmQL1iznHw=";
-            "process_security_environment_spec-0.8.0" = "sha256-XUkT2R+RYk9WIqgKnmIAagNW4xOTyp4bWHmQL1iznHw=";
-            "sandbox_spec-0.8.0" = "sha256-XUkT2R+RYk9WIqgKnmIAagNW4xOTyp4bWHmQL1iznHw=";
-            "wxc_common-0.8.0" = "sha256-XUkT2R+RYk9WIqgKnmIAagNW4xOTyp4bWHmQL1iznHw=";
+            # https://github.com/microsoft/mxc @ b21120168d70befe12356411423266bfef168446
+            "mxc-sdk-1.0.0" = "sha256-AI4l2yCbB/4UWweLFhEefEPqSt/ZB1V+Mk/svdAT8No=";
             # https://github.com/openai-oss-forks/crossterm @ ed1cdab335221515706178d68495bba2aed1924f
             "crossterm-0.29.0" = "sha256-7ZzFZ6c6uU27ZxCGOPK82Aia4CzTnJwksAfbpTMPikY=";
             # https://github.com/hyperium/h3 @ e07e69412876f7e26f026bd75a48b2704d8c8283
@@ -176,6 +192,15 @@
                 "--package"
                 "codex-code-mode-host"
               ];
+              # mxc-sdk's build script checks its generated Windows bindings
+              # against the first `windows` crate in ../Cargo.lock. In a git
+              # checkout that's mxc's own lockfile; in Nix's vendor dir it's
+              # codex's (windows 0.58 listed before 0.62) → spurious panic.
+              # The script skips the check when GENERATION_INFO.toml is absent,
+              # and the bindings are Windows-only anyway.
+              preBuild = (prev.preBuild or "") + ''
+                rm -f "$NIX_BUILD_TOP"/cargo-vendor-dir/mxc-sdk-*/build/isolation_session_bindings/GENERATION_INFO.toml
+              '';
               env = (prev.env or { }) // {
                 RUSTY_V8_ARCHIVE = librusty_v8;
                 RUSTY_V8_SRC_BINDING_PATH = rustyV8SrcBinding;

@@ -58,7 +58,6 @@ let
     nodejs
     prettier
     mermaid-cli
-    opencode
     # claude-code-bin
     # pi-coding-agent
   ];
@@ -70,6 +69,11 @@ let
     # hermes — official upstream flake (NousResearch/hermes-agent), bumped
     # manually via `nix flake lock --update-input hermes` (see flake.nix).
     inputs.hermes.packages.${system}.default
+    # omp — official upstream oh-my-pi flake, pinned to a release tag (see flake.nix).
+    inputs.oh-my-pi.packages.${system}.omp
+    # opencode / skillshare — official upstream flakes, release-pinned (see flake.nix).
+    inputs.opencode.packages.${system}.opencode
+    inputs.skillshare.packages.${system}.skillshare
   ];
 
   systemPackages = with pkgs; [
