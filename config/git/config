@@ -44,5 +44,4 @@ root = ~/Dev/ghq/
 	# pass-git-helper (mapping: ~/.config/pass-git-helper/git-pass-mapping.ini).
 	# The empty helper first resets the list so the global `store` helper
 	# below never writes this host's token in plaintext to ~/.git-credentials.
-	helper =
 	helper = !pass-git-helper
