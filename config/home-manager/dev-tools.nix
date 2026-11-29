@@ -19,9 +19,8 @@
 { pkgs, inputs }:
 
 let
-  # herdr from llm-agents.nix, not nixpkgs: the nixpkgs package trails
-  # releases, while this moves with `nix flake update` and is cached
-  # (cache.numtide.com).
+  # Agent tools from llm-agents.nix move with `nix flake update` and are
+  # cached at cache.numtide.com.
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
 in
 {
@@ -51,12 +50,11 @@ in
     prettier
     mermaid-cli
     devcontainer
-    opencode
     inputs.skillshare.packages.${pkgs.stdenv.hostPlatform.system}.skillshare
-    # Both release daily; they track nixpkgs unstable and move with
-    # `nix flake update`.
-    claude-code
-    codex
+    llmAgents.opencode
+    llmAgents.claude-code
+    llmAgents.codex
+    llmAgents.omp # oh-my-pi
 
     # Not from brew.
     llmAgents.herdr
