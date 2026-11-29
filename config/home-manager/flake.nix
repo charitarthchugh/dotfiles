@@ -26,11 +26,6 @@
       url = "github:numtide/llm-agents.nix";
     };
 
-    # skillshare (in dev-tools.nix). Not in nixpkgs; upstream's flake.
-    skillshare = {
-      url = "github:runkids/skillshare";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # oh-my-pi (omp) — official upstream flake (can1357/oh-my-pi). Pinned to
     # a release tag per releases-only preference; bun2nix build from source.
     # Bump by editing the tag, then:
