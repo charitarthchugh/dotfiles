@@ -22,6 +22,14 @@ let
   # Agent tools from llm-agents.nix move with `nix flake update` and are
   # cached at cache.numtide.com.
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+
+  # merman-cli: headless Mermaid renderer (Rust), like mermaid-cli below. Not
+  # in nixpkgs or llm-agents; pinned upstream flake (Latias94/merman), which
+  # builds against its own nixpkgs. Resolved with getFlake, not a flake input,
+  # so the NixOS consumer of this file needs no new input of its own.
+  merman-cli =
+    (builtins.getFlake "github:Latias94/merman/v0.11.0")
+    .packages.${pkgs.stdenv.hostPlatform.system}.merman-cli;
 in
 {
   # NixOS installs these through programs.fish, programs.starship and
@@ -55,6 +63,11 @@ in
     llmAgents.claude-code
     llmAgents.codex
     llmAgents.omp # oh-my-pi
+
+    # Removed from brew (ad-hoc installs, not in any Brewfile).
+    awscli2 # brew's `awscli` formula is this same v2 package
+    merman-cli # headless Mermaid renderer; getFlake build (see let above)
+    llmAgents.antigravity-cli
 
     # Not from brew.
     llmAgents.herdr

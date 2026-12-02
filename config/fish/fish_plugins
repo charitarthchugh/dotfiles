@@ -18,3 +18,4 @@ lilyball/nix-env.fish
 kidonng/nix-completions.fish
 oh-my-fish/plugin-pyenv
 charitarthchugh/up
+oh-my-fish/plugin-aws

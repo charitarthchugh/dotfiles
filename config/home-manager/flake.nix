@@ -34,14 +34,6 @@
       url = "github:can1357/oh-my-pi/v18.12.2";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # opencode — official upstream flake (anomalyco/opencode, formerly
-    # sst/opencode). Pinned to a release tag per releases-only preference.
-    # Does NOT follow our nixpkgs: its node_modules FOD hash is tied to the
-    # bun version in upstream's own nixpkgs pin. Bump by editing the tag, then:
-    #   nix flake lock --update-input opencode
-    opencode = {
-      url = "github:anomalyco/opencode/v1.19.5";
-    };
     # skillshare — official upstream flake (runkids/skillshare). Pinned to a
     # release tag; Go build from source. Bump by editing the tag, then:
     #   nix flake lock --update-input skillshare
