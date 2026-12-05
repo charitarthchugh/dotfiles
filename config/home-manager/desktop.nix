@@ -18,14 +18,11 @@ in
   # So the apps find fonts installed with Nix too.
   fonts.fontconfig.enable = true;
 
-  # The desktop session's shell extension, only where there is a session.
-  programs.gnome-shell = {
-    enable = true;
-    extensions = [
-      { package = pkgs.gnomeExtensions.pop-shell; }
-    ];
-  };
-
-  # The desktop apps of the shared dev tools (herdr-app).
-  home.packages = devTools.desktopPackages;
+  # GNOME Shell extensions are installed here but enabled in the Extensions
+  # app, never with programs.gnome-shell.extensions: that option sets
+  # org/gnome/shell enabled-extensions to exactly its list on every switch,
+  # which turns off every extension enabled by hand.
+  home.packages = devTools.desktopPackages ++ [
+    pkgs.gnomeExtensions.pop-shell
+  ];
 }
