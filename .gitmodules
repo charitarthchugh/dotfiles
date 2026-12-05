@@ -2,9 +2,7 @@
 	ignore = dirty
 	path = dotbot
 	url = https://github.com/anishathalye/dotbot/ 
-[submodule ".config/ulauncher/user-themes/WhiteSur-Dark-ulauncher"]
-	path = .config/ulauncher/user-themes/WhiteSur-Dark-ulauncher
-	url = https://github.com/Raayib/WhiteSur-Dark-ulauncher
 [submodule "config/ulauncher/user-themes/adwaita-dark-ulauncher"]
+	ignore = dirty
 	path = config/ulauncher/user-themes/adwaita-dark-ulauncher
 	url = https://github.com/gabrbrand/adwaita-dark-ulauncher
