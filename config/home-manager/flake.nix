@@ -11,7 +11,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # herdr, herdr-core and herdr-app (dev-tools.nix) and hermes-agent
+    # omp (oh-my-pi), herdr, herdr-core and herdr-app (dev-tools.nix) and hermes-agent
     # (common.nix) via numtide/llm-agents.nix: cache-backed, patched builds.
     # NOTE: intentionally NOT following our nixpkgs — numtide builds/publishes
     # against their own pinned nixpkgs, so the cache only hits that way.
@@ -26,19 +26,11 @@
       url = "github:numtide/llm-agents.nix";
     };
 
-    # oh-my-pi (omp) — official upstream flake (can1357/oh-my-pi). Pinned to
-    # a release tag per releases-only preference; bun2nix build from source.
-    # Bump by editing the tag, then:
-    #   nix flake lock --update-input oh-my-pi
-    oh-my-pi = {
-      url = "github:can1357/oh-my-pi/v18.12.2";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # skillshare — official upstream flake (runkids/skillshare). Pinned to a
     # release tag; Go build from source. Bump by editing the tag, then:
     #   nix flake lock --update-input skillshare
     skillshare = {
-      url = "github:runkids/skillshare/v0.29.2";
+      url = "github:runkids/skillshare/v0.37.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
