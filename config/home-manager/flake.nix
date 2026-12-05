@@ -26,9 +26,11 @@
       url = "github:numtide/llm-agents.nix";
     };
 
-    # skillshare — official upstream flake (runkids/skillshare). Pinned to a
-    # release tag; Go build from source. Bump by editing the tag, then:
-    #   nix flake lock --update-input skillshare
+    # skillshare — official upstream flake (runkids/skillshare); Go build
+    # from source. Tracks the latest release: a flake URL cannot say
+    # "latest", so .github/workflows/update-flake-lock.yml moves this tag to
+    # the newest release every day. No need to bump it by hand. To follow the
+    # default branch instead, drop the tag: github:runkids/skillshare
     skillshare = {
       url = "github:runkids/skillshare/v0.37.1";
       inputs.nixpkgs.follows = "nixpkgs";

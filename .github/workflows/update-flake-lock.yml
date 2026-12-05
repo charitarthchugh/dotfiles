@@ -1,6 +1,15 @@
-# Bump the home-manager flake inputs (config/home-manager/flake.lock) daily
-# and open a PR with the result. No PR is opened when nothing changed.
-name: Update flake lock
+# Daily update of the home-manager flake (config/home-manager), committed
+# straight to master:
+#   1. bump the release tags pinned in flake.nix (github:owner/repo/vX.Y.Z)
+#      to each repo's latest release,
+#   2. `nix flake update` every input in flake.lock,
+#   3. build every homeConfiguration, so a broken update is never committed,
+#   4. commit flake.nix and flake.lock and push them to master.
+# Nothing is built or committed when nothing changed.
+#
+# A push made with GITHUB_TOKEN does not start other workflows, so CI
+# (test-dotfiles.yml) does not run on these commits; step 3 is the check.
+name: Update flake inputs
 
 on:
   schedule:
@@ -9,24 +18,115 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
+
+concurrency:
+  group: update-flake-inputs
+  cancel-in-progress: false
+
+# An explicit `shell: bash` runs with -eo pipefail, so a failing command
+# piped into tee still fails its step; the default shell has no pipefail.
+defaults:
+  run:
+    shell: bash
 
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      FLAKE_DIR: config/home-manager
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - name: Bump pinned release tags in flake.nix
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flake="$FLAKE_DIR/flake.nix"
+          : > "$RUNNER_TEMP/bumps.md"
+          # Only refs that look like versions (v1.2.3, 1.2): branch pins are
+          # left alone, nix flake update moves those.
+          refs=$(grep -oE '"github:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/v?[0-9]+(\.[0-9]+)*"' "$flake" \
+            | tr -d '"' | sort -u || true)
+          for ref in $refs; do
+            path=${ref#github:}
+            repo=${path%/*}
+            tag=${path##*/}
+            # Latest non-prerelease, non-draft release.
+            if ! latest=$(gh release view --repo "$repo" --json tagName --jq .tagName); then
+              echo "::warning::$repo: no latest release found; keeping $tag"
+              continue
+            fi
+            if [ "$latest" != "$tag" ]; then
+              sed -i "s|\"github:$repo/$tag\"|\"github:$repo/$latest\"|" "$flake"
+              echo "- $repo: $tag -> $latest" | tee -a "$RUNNER_TEMP/bumps.md"
+            fi
+          done
+
+      # The desktop closure is ~12 GiB: more than a stock runner has free.
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
+          df -h /
 
       - uses: DeterminateSystems/nix-installer-action@v16
+        with:
+          # numtide's cache serves the llm-agents packages (see flake.nix);
+          # without it they build from source.
+          extra-conf: |
+            extra-substituters = https://cache.numtide.com
+            extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=
 
       - name: Update flake inputs
-        run: nix flake update --flake ./config/home-manager
+        id: update
+        run: |
+          nix flake update --flake "./$FLAKE_DIR" 2>&1 | tee "$RUNNER_TEMP/update.log"
+          if git diff --quiet -- "$FLAKE_DIR/flake.nix" "$FLAKE_DIR/flake.lock"; then
+            echo "Nothing to update." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
 
-      - uses: peter-evans/create-pull-request@v7
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          branch: update/flake-lock
-          delete-branch: true
-          commit-message: "flake.lock: update inputs"
-          title: "flake.lock: update inputs"
-          body: Automated daily `nix flake update` for `config/home-manager`.
+      # --impure: the configurations read $USER, $HOME and the system.
+      - name: Build every homeConfiguration
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          names=$(nix eval --impure --json "./$FLAKE_DIR#homeConfigurations" \
+            --apply builtins.attrNames | jq -r '.[]')
+          mapfile -t configs <<< "$names"
+          targets=()
+          for c in "${configs[@]}"; do
+            targets+=("./$FLAKE_DIR#homeConfigurations.$c.activationPackage")
+          done
+          echo "Building: ${configs[*]}"
+          nix build --impure --no-link -L "${targets[@]}"
+
+      - name: Commit and push to master
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          {
+            echo "flake: update inputs"
+            echo
+            if [ -s "$RUNNER_TEMP/bumps.md" ]; then
+              echo "Release tags bumped in flake.nix:"
+              cat "$RUNNER_TEMP/bumps.md"
+              echo
+            fi
+            echo "Inputs changed in flake.lock:"
+            grep -E "^• (Updated|Added|Removed) input" "$RUNNER_TEMP/update.log" \
+              | sed -E "s/^• /- /; s/:$//" || echo "- (none)"
+          } > "$RUNNER_TEMP/message"
+          cat "$RUNNER_TEMP/message" >> "$GITHUB_STEP_SUMMARY"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$FLAKE_DIR/flake.nix" "$FLAKE_DIR/flake.lock"
+          git commit -F "$RUNNER_TEMP/message"
+          # Fails, and so leaves master alone, if master moved during the run;
+          # the next run starts from the new master.
+          git push origin HEAD:master
