@@ -87,6 +87,7 @@
         desktop = mkHome { modules = [ ./desktop.nix ]; };
         # Same modules as `desktop`; only the stateVersion of this machine's
         # first switch differs. There are no machine-specific packages.
+        # Not a duplicate to clean up: see docs/adr/0001-keep-humara-home-configuration.md.
         humara = mkHome {
           stateVersion = "25.11";
           modules = [ ./desktop.nix ];
