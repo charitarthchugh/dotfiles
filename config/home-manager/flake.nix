@@ -32,7 +32,7 @@
     # the newest release every day. No need to bump it by hand. To follow the
     # default branch instead, drop the tag: github:runkids/skillshare
     skillshare = {
-      url = "github:runkids/skillshare/v0.37.1";
+      url = "github:runkids/skillshare/v0.38.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
