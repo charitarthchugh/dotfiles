@@ -25,6 +25,7 @@ let
   # more often, or 24.04's version is too old. The rest come from apt.
   cliPackages = with pkgs; [
     # Not in Ubuntu.
+    tectonic
     ghq
     betterdiscordctl
     yarn
@@ -57,6 +58,8 @@ let
   agentPackages = [
     # hermes-agent from numtide/llm-agents.nix: cache-backed, patched build.
     llmPkgs.hermes-agent
+    # agent-browser too: same vendor, cache-backed, replaces the brew tap.
+    llmPkgs.agent-browser
   ];
 
   securityPackages = with pkgs; [
