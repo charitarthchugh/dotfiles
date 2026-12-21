@@ -24,11 +24,13 @@ let
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
 
   # merman-cli: headless Mermaid renderer (Rust), like mermaid-cli below. Not
-  # in nixpkgs or llm-agents; pinned upstream flake (Latias94/merman), which
-  # builds against its own nixpkgs. Resolved with getFlake, not a flake input,
-  # so the NixOS consumer of this file needs no new input of its own.
+  # in nixpkgs or llm-agents; pinned upstream flake (Latias94/merman v0.11.0),
+  # which builds against its own nixpkgs. Resolved with getFlake, not a flake
+  # input, so the NixOS consumer of this file needs no new input of its own.
+  # getFlake needs the locked ref (rev + narHash), not a tag: pure evaluation
+  # (the nixos-config flake) refuses an unlocked flake reference.
   merman-cli =
-    (builtins.getFlake "github:Latias94/merman/v0.11.0")
+    (builtins.getFlake "github:Latias94/merman/2ce0fa4589f13c6c80c4e0be9d3292eedfbc4471?narHash=sha256-sF0JRMT%2B7nBs/Irr3MUlfRCDsExhibK5LcGU78U3JK0%3D")
     .packages.${pkgs.stdenv.hostPlatform.system}.merman-cli;
 in
 {
