@@ -64,6 +64,12 @@ in
     llmAgents.codex
     llmAgents.omp # oh-my-pi
 
+    # Previously installed via cargo (~/.cargo/bin); all four are in nixpkgs.
+    asciinema-agg # asciinema gif generator (`agg`)
+    cfspeedtest # Cloudflare speed test CLI
+    taplo # TOML formatter/linter
+    tex-fmt # LaTeX formatter
+
     # Removed from brew (ad-hoc installs, not in any Brewfile).
     awscli2 # brew's `awscli` formula is this same v2 package
     merman-cli # headless Mermaid renderer; getFlake build (see let above)
