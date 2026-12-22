@@ -71,7 +71,7 @@ in
     cfspeedtest # Cloudflare speed test CLI
     taplo # TOML formatter/linter
     tex-fmt # LaTeX formatter
-
+    csvlens # terminal csv viewer
     # Removed from brew (ad-hoc installs, not in any Brewfile).
     awscli2 # brew's `awscli` formula is this same v2 package
     merman-cli # headless Mermaid renderer; getFlake build (see let above)
