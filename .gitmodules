@@ -6,3 +6,6 @@
 	ignore = dirty
 	path = config/ulauncher/user-themes/adwaita-dark-ulauncher
 	url = https://github.com/gabrbrand/adwaita-dark-ulauncher
+[submodule "config/herdr-app/themes"]
+	path = config/herdr-app/themes
+	url = https://github.com/charitarthchugh/herdr-adwaita

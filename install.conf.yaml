@@ -81,6 +81,9 @@
       path: config/containers/*
     ~/.config/tealdeer/:
       path: config/tealdeer/*
+    # herdr-adwaita submodule; only the theme JSON, not its README/LICENSE
+    ~/.config/herdr-app/themes/:
+      path: config/herdr-app/themes/*.json
     ~/.config/yabai/:
       path: config/yabai/*
     ~/.config/skhd/:
