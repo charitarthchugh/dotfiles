@@ -59,12 +59,9 @@
       path: config/skillshare/config.yaml
     ~/.config/skillshare/skills/registry.yaml:
       path: config/skillshare/registry.yaml
-    # *.nix and flake.lock only: a bare * also links the `result` symlink
-    # that `nix build` leaves here. (dotbot 1.18 has no `exclude`.)
     ~/.config/home-manager/:
-      path: config/home-manager/*.nix
-    ~/.config/home-manager/flake.lock:
-      path: config/home-manager/flake.lock
+      path: config/home-manager/*
+      exclude: [config/home-manager/result]
     ~/.config/kitty/:
       path: config/kitty/*
     ~/.config/alacritty/:
@@ -81,9 +78,9 @@
       path: config/containers/*
     ~/.config/tealdeer/:
       path: config/tealdeer/*
-    # herdr-adwaita submodule; only the theme JSON, not its README/LICENSE
     ~/.config/herdr-app/themes/:
-      path: config/herdr-app/themes/*.json
+      path: config/herdr-app/themes/*
+      exclude: [config/herdr-app/themes/README*, config/herdr-app/themes/LICENSE*]
     ~/.config/yabai/:
       path: config/yabai/*
     ~/.config/skhd/:
