@@ -63,6 +63,10 @@ style = "bright-black"
 format = "[${symbol}(${version}) ]($style)"
 style = "bright-black"
 
+[rust]
+format = "[${symbol}(${version}) ]($style)"
+style = "bright-black"
+
 [dart]
 format = "[${symbol}(${version}) ]($style)"
 style = "bright-black"
